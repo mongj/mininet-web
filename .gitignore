@@ -20,3 +20,6 @@ public/pyright/pyright.worker.js
 public/pyright/basedpyright.LICENSE
 public/vm/xterm.LICENSE
 public/vm/addon-fit.LICENSE
+
+# Built during CI and stored in R2
+public/vm/guest/

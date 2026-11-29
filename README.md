@@ -17,11 +17,13 @@ pnpm dev
 
 The package scripts are also available as [just](https://just.systems) recipes, alongside git and worktree helpers. Run `just` to list them, for eg. `just setup`, `just web dev`, `just check` or `just worktree add <branch>`.
 
-Vite serves the app at `http://127.0.0.1:5173`. Click **Boot** to start the guest. The guest image is created from the Dockerfile at build-time, and bundled as static site assets. Docker is not needed to run or deploy the app.
+Vite serves the app at `http://127.0.0.1:5173`. Click **Boot** to start the guest. The guest image is not in Git: booting locally needs a local build from `pnpm build:guest` (Docker with `linux/386`; see [Rebuilding the Linux guest](#rebuilding-the-linux-guest)). Everything else runs without Docker.
 
-## Manual Cloudflare deployment
+## Cloudflare deployment
 
-`wrangler.jsonc` configures a Worker named `mininet-web` with [Workers Static Assets and SPA fallback](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/). It has no server-side entrypoint, API, bindings, or secrets. Change the Worker name before deploying if needed. The deployment will use the Cloudflare account selected by your Wrangler authentication.
+This project is continuously deployed to Cloudflare Workers from `main`. `wrangler.jsonc` configures a Worker named `mininet-web` that serves the app as static assets. It has no server-side entrypoint, API, bindings, or secrets.
+
+The guest image lives in the public R2 bucket `mininet-guest`, served at `https://storage.mininet.mingjun.dev/<key>/…`, where the key is a SHA-256 of the guest build inputs.
 
 ```sh
 # Inspect packaging locally; this does not deploy.
@@ -59,10 +61,10 @@ src/
   vm/fs-client.ts            Main-thread client for those operations
   vm/messages.ts             Typed worker message protocol
 public/vm/                   Kernel, initramfs chunks, emulator, BIOS, notices
-public/pyright/              Language server worker (vendored) and the guest's Mininet source
+public/pyright/              Language server worker (vendored)
 guest/                       Linux image build and Mininet topology source
-scripts/                     Asset packaging and headless VM verification
-wrangler.jsonc               Manual Workers deployment configuration
+scripts/                     Guest key and packaging, R2 upload, asset and headless VM verification
+wrangler.jsonc               Workers deployment configuration
 ```
 
 The network starts in OVS standalone learning mode; no SDN controller is bundled. The shell starts in `/root/playground` (`~/playground`); files there are saved in the browser; the rest of the guest filesystem is not persisted.
@@ -79,9 +81,7 @@ pnpm test:vm
 pnpm deploy:check
 ```
 
-`pnpm verify` typechecks, lints, runs the unit tests, checks formatting, and builds; CI runs the same command. `pnpm verify:fast` skips the build.
-
-The headless test boots the bundled kernel and image in v86. It verifies distinct Linux network namespaces, successful pings, OVS ports, packet loss after disconnecting a link, recovery after reconnecting it, OpenFlow table access, and CLI exit. `verification/v86-smoke.log` contains a recorded run. This test does not create a Docker-based lab or connect to a backend.
+`pnpm verify` typechecks, lints, runs the unit tests, checks formatting, and builds. `pnpm verify:fast` skips the build. CI runs `pnpm verify` and `test:vm`.
 
 ## Rebuilding the Linux guest
 
@@ -93,9 +93,9 @@ pnpm test:vm
 pnpm build
 ```
 
-`guest/Dockerfile` creates an Alpine x86 environment with Mininet 2.3.0, Python, OVS, and networking utilities. It compiles `mnexec` and includes the namespace, veth, OVS, and link-shaping kernel modules. `scripts/build-guest.sh` exports the kernel and compressed initramfs to `public/vm/`.
+`guest/Dockerfile` creates an Alpine x86 environment with Mininet 2.3.0, Python, OVS, and networking utilities. It compiles `mnexec` and includes the namespace, veth, OVS, and link-shaping kernel modules. `scripts/build-guest.sh` writes the kernel, the chunked initramfs, `guest.json`, the Mininet source for the editor (`mininet.json`), and records of the package versions (`packages.txt`) and kernel configuration (`kernel.config`) to `public/vm/guest/<key>/`. None of it is committed. Every file directly in `guest/` must be listed in `GUEST_INPUTS` in `scripts/guest-key.mjs`, which refuses to compute a key otherwise.
 
-`guest/packages.txt` and `guest/kernel.config` record the image's package versions and kernel configuration. Alpine's package repository can supply newer patch versions on a future rebuild; the committed guest chunks are fixed and SHA-256 verified.
+Builds are not reproducible: Alpine's repository can supply newer patch versions, and file timestamps differ. The key identifies the inputs, and R2 keeps the first build that CI tested for each key; the chunks it serves are SHA-256 verified in the browser.
 
 ## Runtime footprint
 
@@ -110,7 +110,7 @@ The application source in this repository is released under the [MIT License](LI
 These components are distributed with the app and stay under their own licenses:
 
 - [v86](https://github.com/copy/v86), 0.5.471 — BSD-2-Clause; `public/vm/v86.LICENSE`.
-- [Mininet 2.3.0](https://github.com/mininet/mininet/tree/2.3.0) — BSD; license inside the guest at `/usr/share/licenses/mininet/LICENSE` and in `public/pyright/mininet.json`.
+- [Mininet 2.3.0](https://github.com/mininet/mininet/tree/2.3.0) — BSD; license inside the guest at `/usr/share/licenses/mininet/LICENSE` and in the guest's `mininet.json`.
 - [xterm.js](https://github.com/xtermjs/xterm.js) — MIT; notices in `public/vm/`.
 - [Monaco Editor](https://github.com/microsoft/monaco-editor) — MIT.
 - [Dockview](https://github.com/dockview/dockview) — MIT.

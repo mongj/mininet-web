@@ -38,7 +38,7 @@ pnpm test:vm
 pnpm build
 ```
 
-Commit the regenerated files under `public/vm/` together with your change. See [Rebuilding the Linux guest](README.md#rebuilding-the-linux-guest) for details.
+Local builds are stored in `public/vm/guest/<key>/` and are gitignored. When the guest inputs change, CI rebuilds the guest and runs `pnpm test:vm`, including on pull requests; on `main`, CD then stores the tested build in R2. See [Rebuilding the Linux guest](README.md#rebuilding-the-linux-guest) for details.
 
 ## License
 

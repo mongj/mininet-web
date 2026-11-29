@@ -4,14 +4,6 @@
     "tsBuildInfoFile": "./.cache/tsconfig.worker.tsbuildinfo",
     "lib": ["ES2023", "WebWorker"]
   },
-  "include": [
-    "src/lib/paths.ts",
-    "src/vm/emulator.worker.ts",
-    "src/vm/emulator-options.ts",
-    "src/vm/fs-protocol.ts",
-    "src/vm/messages.ts",
-    "src/vm/opfs-storage.ts",
-    "src/vm/9p"
-  ],
+  "include": ["src/vm/emulator.worker.ts", "src/vm/9p", "src/env.d.ts"],
   "exclude": []
 }

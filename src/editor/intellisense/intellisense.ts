@@ -36,6 +36,7 @@ import type {
   LspSemanticTokens,
   LspSignatureHelp,
 } from './protocol';
+import { guestAssetUrl } from '@/vm/guest-assets';
 import { PyrightServer, type Cancellation } from './server';
 
 export type IntelliSenseStatus = 'off' | 'starting' | 'ready' | 'error';
@@ -74,7 +75,9 @@ function assetUrl(name: string): string {
 
 /** Mininet's source, by its path under the server's library root. */
 async function loadLibrary(): Promise<Record<string, string>> {
-  const response = await fetch(assetUrl('mininet.json'));
+  const response = await fetch(
+    new URL(guestAssetUrl('mininet.json'), window.location.href).href,
+  );
   if (
     !response.ok ||
     response.headers.get('content-type')?.includes('text/html')

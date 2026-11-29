@@ -3,14 +3,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { V86 } = require('v86');
+const { guestDir } = require('./guest-key.mjs');
 const root = path.resolve(__dirname, '../public/vm');
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'guest.json')));
+const guestRoot = guestDir();
+if (!fs.existsSync(path.join(guestRoot, 'guest.json'))) {
+  console.error(`No guest build at ${guestRoot}. Run pnpm build:guest first.`);
+  process.exit(1);
+}
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(guestRoot, 'guest.json')),
+);
 const ab = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 const image = (name) => ({
   buffer: ab(fs.readFileSync(path.join(root, name))),
 });
 const initrd = Buffer.concat(
-  manifest.chunks.map((c) => fs.readFileSync(path.join(root, c.file))),
+  manifest.chunks.map((c) => fs.readFileSync(path.join(guestRoot, c.file))),
 );
 let all = '',
   pending = '';
@@ -22,7 +30,7 @@ const vm = new V86({
   vga_memory_size: 2 * 1024 * 1024,
   bios: image('seabios.bin'),
   vga_bios: image('vgabios.bin'),
-  bzimage: image('vmlinuz'),
+  bzimage: { buffer: ab(fs.readFileSync(path.join(guestRoot, 'vmlinuz'))) },
   initrd: { buffer: ab(initrd) },
   cmdline:
     'console=ttyS0,115200 rdinit=/init random.trust_cpu=on tsc=reliable mitigations=off',

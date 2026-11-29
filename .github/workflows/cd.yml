@@ -1,0 +1,65 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: guest
+        name: Check whether R2 already has this guest build
+        run: |
+          echo "key=$(node scripts/guest-key.mjs)" >> "$GITHUB_OUTPUT"
+          if scripts/guest-r2.sh exists; then
+            echo "image_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - id: artifact
+        if: steps.guest.outputs.image_exists == 'false'
+        name: Download the guest that CI built and tested
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: guest-${{ steps.guest.outputs.key }}
+          path: public/vm/guest/${{ steps.guest.outputs.key }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - if: steps.artifact.outcome == 'failure'
+        name: Rebuild the guest because CI's artifact is unavailable
+        run: pnpm build:guest
+      - if: steps.artifact.outcome == 'failure'
+        run: pnpm test:vm
+      - if: steps.guest.outputs.image_exists == 'false'
+        run: scripts/guest-r2.sh upload "public/vm/guest/${{ steps.guest.outputs.key }}"
+      - run: pnpm run deploy

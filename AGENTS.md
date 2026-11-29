@@ -1,6 +1,6 @@
 # Mininet Web
 
-Client-only React 19 + Vite SPA that runs Linux, Mininet and Open vSwitch in a v86 x86 emulator inside a web worker. It ships as Cloudflare Workers static assets: there is no server entrypoint, API, binding or secret, and none should be added without asking. The architecture map is in [README.md](README.md#app-structure); contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Client-only React 19 + Vite SPA that runs Linux, Mininet and Open vSwitch in a v86 x86 emulator inside a web worker. It ships as Cloudflare Workers static assets: there is no server entrypoint, API, binding or secret, and none should be added without asking. The guest image is the one exception to static assets: it is served from the public R2 bucket `mininet-guest` at `https://storage.mininet.mingjun.dev`. The architecture map is in [README.md](README.md#app-structure); contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Setup
 
@@ -10,12 +10,12 @@ Client-only React 19 + Vite SPA that runs Linux, Mininet and Open vSwitch in a v
 
 ## Verify
 
-| Command             | Runs                                                     | When                                           |
-| ------------------- | -------------------------------------------------------- | ---------------------------------------------- |
-| `pnpm verify:fast`  | typecheck, oxlint, Vitest, oxfmt check (under 10 s)      | After each change                              |
-| `pnpm verify`       | `verify:fast`, then production build and asset integrity | Before calling work done; CI runs exactly this |
-| `pnpm test:vm`      | Boots the bundled guest in v86 under Node (about 1 min)  | Changes to `src/vm/`, `guest/` or `public/vm/` |
-| `pnpm deploy:check` | Wrangler dry run                                         | Changes to `wrangler.jsonc` or build output    |
+| Command             | Runs                                                        | When                                           |
+| ------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| `pnpm verify:fast`  | typecheck, oxlint, Vitest, oxfmt check (under 10 s)         | After each change                              |
+| `pnpm verify`       | `verify:fast`, then production build and asset integrity    | Before calling work done; CI runs exactly this |
+| `pnpm test:vm`      | Boots the local guest build in v86 under Node (about 1 min) | Changes to `src/vm/`, `guest/` or `public/vm/` |
+| `pnpm deploy:check` | Wrangler dry run                                            | Changes to `wrangler.jsonc` or build output    |
 
 Narrow loops: `pnpm test src/vm/9p`, `pnpm lint --fix`, `pnpm format`. `just check` and `just verify` are aliases.
 
@@ -26,11 +26,11 @@ Work is done only when `pnpm verify` passes. Never disable a lint rule, weaken o
 - Three TypeScript projects: `tsconfig.app.json` (DOM), `tsconfig.worker.json` (WebWorker) and `tsconfig.node.json` (`vite.config.ts`). Everything reachable from `src/vm/emulator.worker.ts` compiles against WebWorker libs, so it must not use DOM APIs; modules shared with the page compile under both.
 - Unit tests live in `__tests__/` next to the code, run in the Node environment (no DOM), and must be named `*.test.ts`; `.test.tsx` is not picked up.
 - `public/vm/libv86.mjs`, `public/vm/v86.wasm`, `public/pyright/pyright.worker.js` and the license copies are generated from `node_modules` by `pnpm prepare:assets` and gitignored. Do not edit or commit them.
-- The guest image (`public/vm/guest-*.bin`, `guest.json`, `vmlinuz`) is committed and SHA-256 verified by `scripts/verify-assets.mjs`. Regenerate it only with `pnpm build:guest` (Docker with `linux/386`), then `pnpm test:vm` and `pnpm build`. Never hand-edit it. Every static file must stay under 25 MiB.
+- The guest image is never committed. `pnpm build:guest` (Docker with `linux/386`) writes it to the gitignored `public/vm/guest/<key>/`, where the key is a hash of the guest inputs (`scripts/guest-key.mjs`). The app fetches `<base>/<key>/…`: `pnpm dev` uses the local build at `/vm/guest/`, and `vite build` uses `https://storage.mininet.mingjun.dev/` (override with `VITE_GUEST_BASE_URL`). CI/CD upload each new key to R2 after `pnpm test:vm` passes. Without a local build, the VM cannot boot in `pnpm dev` and `pnpm test:vm` fails. A new file in `guest/` must be added to `GUEST_INPUTS`. Every static file must stay under 25 MiB.
 - UI primitives are shadcn on Base UI (`components.json`, `src/components/ui/`); add them with `pnpm shadcn add <name>`. Import app code through the `@/` alias.
 - Dependencies are pinned to exact versions (`saveExact` in `pnpm-workspace.yaml`, so plain `pnpm add` pins); Renovate opens weekly update PRs (`renovate.json`). pnpm (`minimumReleaseAge`) and Renovate both refuse versions published less than 7 days ago; add an entry under `minimumReleaseAgeExclude` only for an urgent fix.
 - The husky pre-commit hook runs `pnpm format` on the whole repo and re-stages the staged files.
-- Never run `pnpm run deploy`, `pnpm deploy`, `wrangler deploy` or `wrangler login`. Deploys are manual and done by the maintainer.
+- Never run `pnpm run deploy`, `pnpm deploy`, `wrangler deploy` or `wrangler login`. Production deploys run only from `.github/workflows/cd.yml`, after CI passes on a push to `main`.
 
 ## Code rules
 

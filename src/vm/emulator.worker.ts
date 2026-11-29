@@ -1,4 +1,5 @@
 import type * as V86Module from 'v86';
+import { guestAssetUrl } from './guest-assets';
 import type { V86 as Emulator } from 'v86';
 import {
   sanitizeEmulatorOptions,
@@ -233,7 +234,7 @@ async function start(assetBase: string, rawOptions: EmulatorOptions) {
       /* @vite-ignore */ moduleUrl
     )) as typeof V86Module;
     const manifest = (await (
-      await asset('guest.json')
+      await asset(guestAssetUrl('guest.json'))
     ).json()) as GuestManifest;
     const initrd = new Uint8Array(manifest.bytes);
     const loadedBytes = manifest.chunks.map(() => 0);
@@ -263,17 +264,20 @@ async function start(assetBase: string, rawOptions: EmulatorOptions) {
 
     const [[bios, vgaBios, kernel]] = await Promise.all([
       Promise.all(
-        ['seabios.bin', 'vgabios.bin', 'vmlinuz'].map(async (file) =>
-          (await asset(file)).arrayBuffer(),
+        ['seabios.bin', 'vgabios.bin', guestAssetUrl('vmlinuz')].map(
+          async (file) => (await asset(file)).arrayBuffer(),
         ),
       ),
       Promise.all(
         manifest.chunks.map(async (chunk, index) => {
           const offset = starts[index];
-          const bytes = await readBody(await asset(chunk.file), (loaded) => {
-            loadedBytes[index] = Math.min(loaded, chunk.bytes);
-            report();
-          });
+          const bytes = await readBody(
+            await asset(guestAssetUrl(chunk.file)),
+            (loaded) => {
+              loadedBytes[index] = Math.min(loaded, chunk.bytes);
+              report();
+            },
+          );
           const digest = await crypto.subtle.digest('SHA-256', bytes);
           const hash = Array.from(new Uint8Array(digest), (value) =>
             value.toString(16).padStart(2, '0'),

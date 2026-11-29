@@ -3,11 +3,11 @@ import crypto from 'node:crypto';
 
 const MiB = 1024 * 1024;
 const CHUNK_SIZE = 8 * MiB;
-const OUTPUT_DIR = 'public/vm';
-const MANIFEST_PATH = `${OUTPUT_DIR}/guest.json`;
 
-// Workers Static Assets limit individual files to 25 MiB. We split the initramfs at 16 MiB here.
+// Chunks download in parallel, and each stays under the 25 MiB Workers Static Assets file limit.
 const data = fs.readFileSync(process.argv[2]);
+const OUTPUT_DIR = process.argv[3];
+const MANIFEST_PATH = `${OUTPUT_DIR}/guest.json`;
 
 for (const name of fs.readdirSync(OUTPUT_DIR)) {
   if (/^guest-\d+\.bin$/.test(name)) fs.unlinkSync(`${OUTPUT_DIR}/${name}`);
