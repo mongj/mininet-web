@@ -220,12 +220,12 @@ export class MemoryDirectory extends MemoryEntry {
 
   async *entries(): AsyncIterableIterator<[string, MemoryEntry]> {
     this.assertAttached();
-    yield* [...this.children];
+    yield* Array.from(this.children);
   }
 
   async *keys(): AsyncIterableIterator<string> {
     this.assertAttached();
-    yield* [...this.children.keys()];
+    yield* Array.from(this.children.keys());
   }
 
   private child<T extends MemoryEntry>(

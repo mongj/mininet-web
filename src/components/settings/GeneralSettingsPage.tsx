@@ -1,4 +1,5 @@
-import { cn } from 'cn';
+import { Radio } from '@base-ui/react/radio';
+import { RadioGroup } from '@base-ui/react/radio-group';
 import { MonitorIcon, MoonIcon, SunIcon, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -35,33 +36,23 @@ export function GeneralSettingsPage({
       <section className="grid gap-2">
         <h3 className="text-sm font-medium">Appearance</h3>
         <div className="@container">
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-label="Appearance"
+            value={appearance}
+            onValueChange={setAppearance}
             className="grid grid-cols-3 gap-2"
           >
-            {APPEARANCE_OPTIONS.map(({ id, label, Icon }) => {
-              const selected = appearance === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setAppearance(id)}
-                  className={cn(
-                    'flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors',
-                    selected
-                      ? 'border-foreground/55 bg-muted/30'
-                      : 'border-border hover:border-foreground/25',
-                  )}
-                >
-                  <Icon className="hidden size-4 shrink-0 sm:block" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
+            {APPEARANCE_OPTIONS.map(({ id, label, Icon }) => (
+              <Radio.Root
+                key={id}
+                value={id}
+                className="flex cursor-default items-center justify-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm transition-colors outline-none select-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-foreground/55 data-checked:bg-muted/30 data-checked:hover:border-foreground/55"
+              >
+                <Icon className="hidden size-4 shrink-0 sm:block" />
+                <span>{label}</span>
+              </Radio.Root>
+            ))}
+          </RadioGroup>
         </div>
       </section>
 

@@ -393,7 +393,9 @@ function TabIcon({ component }: { component: string }) {
   }
 }
 
-export function PanelTab(props: IDockviewPanelHeaderProps) {
+export function PanelTab(
+  props: IDockviewPanelHeaderProps<Partial<FilePanelParams>>,
+) {
   const { documents, closeTabs, vm } = useWorkspace();
   const { api } = props;
   const isFile = api.component === PANEL.file;

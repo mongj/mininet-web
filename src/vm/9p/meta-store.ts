@@ -182,7 +182,7 @@ export class MetaStore {
     }
 
     const existing = await collectKinds(tree);
-    for (const path of [...this.entries.keys()]) {
+    for (const path of this.entries.keys()) {
       if (!existing.has(path)) this.entries.delete(path);
     }
     for (const [path, kind] of existing) {

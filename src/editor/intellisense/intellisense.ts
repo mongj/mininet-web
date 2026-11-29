@@ -345,7 +345,7 @@ class Session {
       return null;
     }
     const present = new Set(listed);
-    for (const path of [...this.disk.keys()]) {
+    for (const path of this.disk.keys()) {
       if (present.has(path)) continue;
       this.disk.delete(path);
       affected.add(path);
@@ -628,6 +628,6 @@ export class IntelliSense {
   private set(snapshot: IntelliSenseSnapshot): void {
     if (this.snapshot === snapshot) return;
     this.snapshot = snapshot;
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of Array.from(this.listeners)) listener();
   }
 }

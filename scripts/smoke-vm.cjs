@@ -52,7 +52,9 @@ async function waitFor(pattern, from = 0, timeout = 180000) {
     if (pattern.test(s)) return s;
     if (/Kernel panic|Traceback \(most recent call last\)/.test(s))
       throw Error(s.slice(-3000));
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => {
+      setTimeout(r, 100);
+    });
   }
   throw Error('Timed out: ' + all.slice(-3000));
 }
@@ -79,7 +81,7 @@ function requireMatch(name, output, pattern) {
   pass(name);
 }
 
-(async () => {
+void (async () => {
   try {
     await waitFor(SHELL_PROMPT);
 
@@ -308,7 +310,7 @@ function requireMatch(name, output, pattern) {
       `\nPASS: ${results.length} checks in ${((Date.now() - start) / 1000).toFixed(1)}s`,
     );
     for (const item of results) console.log('  OK', item.name);
-    vm.destroy();
+    void vm.destroy();
     process.exit(0);
   } catch (error) {
     console.error('\nFAIL:', error);
@@ -316,7 +318,7 @@ function requireMatch(name, output, pattern) {
       'Passed before failure:',
       results.map((item) => item.name).join(', ') || '(none)',
     );
-    vm.destroy();
+    void vm.destroy();
     process.exit(1);
   }
 })();

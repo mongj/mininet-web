@@ -211,7 +211,7 @@ export class DocumentStore {
   }
 
   private emit(): void {
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of Array.from(this.listeners)) listener();
   }
 
   private update(doc: OpenDocument, patch: Partial<DocumentSnapshot>): void {

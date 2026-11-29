@@ -260,8 +260,8 @@ export function Explorer({ fs, onOpenFile, onMove, onDelete }: ExplorerProps) {
   async function move(from: string, to: string): Promise<boolean> {
     try {
       await onMove(from, to);
-    } catch (error) {
-      setError(`Could not move ${baseName(from)}. ${errorMessage(error)}`);
+    } catch (cause) {
+      setError(`Could not move ${baseName(from)}. ${errorMessage(cause)}`);
       return false;
     }
     setError(null);
@@ -322,8 +322,8 @@ export function Explorer({ fs, onOpenFile, onMove, onDelete }: ExplorerProps) {
     try {
       if (creating.kind === 'dir') await fs.createDir(path);
       else await fs.createFile(path);
-    } catch (error) {
-      setError(`Could not create ${name}. ${errorMessage(error)}`);
+    } catch (cause) {
+      setError(`Could not create ${name}. ${errorMessage(cause)}`);
       return false;
     }
     setError(null);
@@ -399,8 +399,8 @@ export function Explorer({ fs, onOpenFile, onMove, onDelete }: ExplorerProps) {
     let result;
     try {
       result = await uploadToPlayground(fs, pathOf(parent), await pending);
-    } catch (error) {
-      setError(`Could not upload files. ${errorMessage(error)}`);
+    } catch (cause) {
+      setError(`Could not upload files. ${errorMessage(cause)}`);
       return;
     }
     setError(uploadErrorMessage(result.failures));
@@ -452,8 +452,8 @@ export function Explorer({ fs, onOpenFile, onMove, onDelete }: ExplorerProps) {
     for (const path of paths) {
       try {
         await onDelete(path);
-      } catch (error) {
-        failures.push(`${baseName(path)}: ${errorMessage(error)}`);
+      } catch (cause) {
+        failures.push(`${baseName(path)}: ${errorMessage(cause)}`);
       }
     }
     setError(

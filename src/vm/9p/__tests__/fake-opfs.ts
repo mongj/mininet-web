@@ -31,7 +31,8 @@ export function writeText(
 ): void {
   const parent = path.slice(0, -1).reduce<MemoryDirectory>((dir, part) => {
     const next = dir.children.get(part);
-    if (!(next instanceof MemoryDirectory)) throw new Error(`no dir ${part}`);
+    if (!(next instanceof MemoryDirectory))
+      throw new TypeError(`no dir ${part}`);
     return next;
   }, root);
   const name = path[path.length - 1];

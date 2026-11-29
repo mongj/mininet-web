@@ -18,9 +18,9 @@ function memoryFs(seed?: {
   const dirs = new Set<string>(['']);
   const files = new Map<string, Uint8Array>();
   for (const dir of seed?.dirs ?? []) addDir(dirs, dir);
-  for (const [path, text] of Object.entries(seed?.files ?? {})) {
+  for (const [path, contents] of Object.entries(seed?.files ?? {})) {
     addDir(dirs, parentPath(path));
-    files.set(path, new TextEncoder().encode(text));
+    files.set(path, new TextEncoder().encode(contents));
   }
 
   return {
@@ -65,19 +65,19 @@ function childNames(
     const rest = dir.slice(prefix.length);
     if (!rest.includes('/')) names.add(rest);
   }
-  for (const file of files.keys()) {
-    if (!file.startsWith(prefix)) continue;
-    const rest = file.slice(prefix.length);
+  for (const filePath of files.keys()) {
+    if (!filePath.startsWith(prefix)) continue;
+    const rest = filePath.slice(prefix.length);
     if (rest !== '' && !rest.includes('/')) names.add(rest);
   }
   return [...names].map((name) => ({ name }));
 }
 
-function file(relativePath: string, text: string): UploadSource {
+function file(relativePath: string, contents: string): UploadSource {
   return {
     kind: 'file',
     relativePath,
-    read: async () => new TextEncoder().encode(text),
+    read: async () => new TextEncoder().encode(contents),
   };
 }
 

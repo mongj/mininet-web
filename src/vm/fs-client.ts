@@ -47,7 +47,7 @@ export class FileSystemClient implements HostFs {
   }
 
   handleChange(change: FsChange): void {
-    for (const listener of [...this.listeners]) listener(change);
+    for (const listener of Array.from(this.listeners)) listener(change);
   }
 
   onChange(listener: (change: FsChange) => void): () => void {

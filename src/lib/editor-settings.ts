@@ -52,7 +52,7 @@ export function saveEditorSettings(
   } catch (error) {
     console.error(error);
   }
-  for (const listener of [...listeners]) listener();
+  for (const listener of Array.from(listeners)) listener();
   return current;
 }
 

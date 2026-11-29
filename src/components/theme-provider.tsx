@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -44,8 +45,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyAppearance(appearance);
   }, [appearance]);
 
+  const value = useMemo(() => ({ appearance, setAppearance }), [appearance]);
+
   return (
-    <AppearanceContext.Provider value={{ appearance, setAppearance }}>
+    <AppearanceContext.Provider value={value}>
       {children}
     </AppearanceContext.Provider>
   );

@@ -221,7 +221,7 @@ function MobileSettings({
       return;
     }
     if (pending) rowRefs.current.get(pending)?.focus();
-  }, [page]);
+  });
 
   function openSection(next: SettingsSection) {
     pendingFocus.current = 'back';

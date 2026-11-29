@@ -1,6 +1,7 @@
+import type * as MonacoApi from 'monaco-editor/editor/editor.api';
 import { baseName } from '@/lib/paths';
 
-export type Monaco = typeof import('monaco-editor/editor/editor.api');
+export type Monaco = typeof MonacoApi;
 
 let loading: Promise<Monaco> | undefined;
 

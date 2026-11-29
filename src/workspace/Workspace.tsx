@@ -6,6 +6,7 @@ import {
   type DockviewReadyEvent,
   type DockviewTheme,
   type IDockviewPanel,
+  type SerializedDockview,
 } from 'dockview-react';
 import {
   useCallback,
@@ -168,7 +169,7 @@ function restoreLayout(api: DockviewApi): boolean {
   try {
     const saved = localStorage.getItem(LAYOUT_KEY);
     if (!saved) return false;
-    api.fromJSON(JSON.parse(saved));
+    api.fromJSON(JSON.parse(saved) as SerializedDockview);
     return api.totalPanels > 0;
   } catch (error) {
     console.error(error);
@@ -364,7 +365,7 @@ export function Workspace({ vm, terminal, boot, children }: WorkspaceProps) {
       // that transient grid. Keep the desktop snapshot until it settles.
       holdLayoutSave.current = true;
       try {
-        api.fromJSON(JSON.parse(saved));
+        api.fromJSON(JSON.parse(saved) as SerializedDockview);
         addMissingFixtures(api);
         localStorage.setItem(LAYOUT_KEY, saved);
       } catch (error) {
@@ -516,7 +517,7 @@ export function Workspace({ vm, terminal, boot, children }: WorkspaceProps) {
   const deletePath = useCallback(
     async (path: string) => {
       await vm.files.remove(path);
-      for (const panel of [...(dock.current?.panels ?? [])]) {
+      for (const panel of Array.from(dock.current?.panels ?? [])) {
         const open = filePath(panel);
         if (open !== null && isPathWithin(path, open)) panel.api.close();
       }

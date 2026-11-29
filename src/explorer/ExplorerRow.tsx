@@ -1,6 +1,11 @@
 import type { ItemInstance } from '@headless-tree/core';
 import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
-import type { CSSProperties, MouseEvent, RefObject } from 'react';
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  MouseEvent,
+  RefObject,
+} from 'react';
 import { FileTypeIcon } from '@/components/FileTypeIcon';
 import type { ExplorerItem } from '@/explorer/items';
 
@@ -25,9 +30,10 @@ export function ExplorerRow({
 }: ExplorerRowProps) {
   const data = item.getItemData();
   const id = item.getId();
-  const props = item.getProps();
+  const props: HTMLAttributes<HTMLDivElement> = item.getProps();
   const FolderGlyph = item.isExpanded() ? FolderOpenIcon : FolderIcon;
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- headless-tree's getProps() supplies role="treeitem"; the tree container owns keyboard navigation
     <div
       {...props}
       className="explorer-row"
@@ -37,7 +43,7 @@ export function ExplorerRow({
       data-file-drop={fileDrop || undefined}
       title={data.kind === 'symlink' ? `Link to ${data.target}` : undefined}
       style={style}
-      onClick={(event: MouseEvent) => {
+      onClick={(event: MouseEvent<HTMLDivElement>) => {
         props.onClick?.(event);
         if (!event.shiftKey && !event.ctrlKey && !event.metaKey) {
           onActivate(item);

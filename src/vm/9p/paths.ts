@@ -13,7 +13,7 @@ export {
 const encoder = new TextEncoder();
 
 export function deleteWithin<V>(map: Map<string, V>, root: string): void {
-  for (const key of [...map.keys()]) {
+  for (const key of map.keys()) {
     if (isPathWithin(root, key)) map.delete(key);
   }
 }

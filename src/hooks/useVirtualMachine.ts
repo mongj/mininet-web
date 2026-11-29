@@ -175,68 +175,72 @@ export function useVirtualMachine(onSerial: (text: string) => void) {
         }
         worker.current = instance;
         fileSystem.attach(instance);
-        instance.onerror = (event) => {
+        instance.addEventListener('error', (event) => {
           if (worker.current !== instance) return;
           fail(describeUnknownError(event.error) ?? event.message);
-        };
-        instance.onmessage = ({ data }: MessageEvent<WorkerEvent>) => {
-          if (worker.current !== instance) return;
-          switch (data.type) {
-            case 'error':
-              fail(data.message);
-              return;
-            case 'progress':
-              setState((current) => ({
-                ...current,
-                phase: 'downloading',
-                progress: data.total > 0 ? (data.loaded / data.total) * 100 : 0,
-              }));
-              return;
-            case 'booting':
-              setState((current) => ({
-                ...current,
-                phase: 'booting',
-                progress: null,
-              }));
-              return;
-            case 'ready':
-              if (session.current !== generation) return;
-              setState((current) => ({
-                ...current,
-                phase: 'shell',
-                progress: null,
-              }));
-              return;
-            case 'storage':
-              if (data.persistent) requestPersistentStorage();
-              setState((current) => ({
-                ...current,
-                storage: storageFromEvent(data),
-              }));
-              return;
-            case 'serial': {
-              tail = (tail + data.text).slice(-20_000);
-              if (tail.includes('Kernel panic - not syncing:')) {
-                fail(kernelPanicMessage(tail));
+        });
+        instance.addEventListener(
+          'message',
+          ({ data }: MessageEvent<WorkerEvent>) => {
+            if (worker.current !== instance) return;
+            switch (data.type) {
+              case 'error':
+                fail(data.message);
+                return;
+              case 'progress':
+                setState((current) => ({
+                  ...current,
+                  phase: 'downloading',
+                  progress:
+                    data.total > 0 ? (data.loaded / data.total) * 100 : 0,
+                }));
+                return;
+              case 'booting':
+                setState((current) => ({
+                  ...current,
+                  phase: 'booting',
+                  progress: null,
+                }));
+                return;
+              case 'ready':
+                if (session.current !== generation) return;
+                setState((current) => ({
+                  ...current,
+                  phase: 'shell',
+                  progress: null,
+                }));
+                return;
+              case 'storage':
+                if (data.persistent) requestPersistentStorage();
+                setState((current) => ({
+                  ...current,
+                  storage: storageFromEvent(data),
+                }));
+                return;
+              case 'serial': {
+                tail = (tail + data.text).slice(-20_000);
+                if (tail.includes('Kernel panic - not syncing:')) {
+                  fail(kernelPanicMessage(tail));
+                  return;
+                }
+                onSerial(data.text);
                 return;
               }
-              onSerial(data.text);
-              return;
+              case 'fs-result':
+                fileSystem.handleResult(data);
+                return;
+              case 'fs-change':
+                fileSystem.handleChange(data);
+                return;
+              case 'stopped':
+                return;
+              default: {
+                const exhaustive: never = data;
+                return exhaustive;
+              }
             }
-            case 'fs-result':
-              fileSystem.handleResult(data);
-              return;
-            case 'fs-change':
-              fileSystem.handleChange(data);
-              return;
-            case 'stopped':
-              return;
-            default: {
-              const exhaustive: never = data;
-              return exhaustive;
-            }
-          }
-        };
+          },
+        );
 
         instance.postMessage({
           type: 'start',

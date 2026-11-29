@@ -1,3 +1,4 @@
+import type * as V86Module from 'v86';
 import type { V86 as Emulator } from 'v86';
 import {
   sanitizeEmulatorOptions,
@@ -230,7 +231,7 @@ async function start(assetBase: string, rawOptions: EmulatorOptions) {
     const moduleUrl = url('libv86.mjs');
     const { V86 } = (await import(
       /* @vite-ignore */ moduleUrl
-    )) as typeof import('v86');
+    )) as typeof V86Module;
     const manifest = (await (
       await asset('guest.json')
     ).json()) as GuestManifest;
@@ -268,7 +269,7 @@ async function start(assetBase: string, rawOptions: EmulatorOptions) {
       ),
       Promise.all(
         manifest.chunks.map(async (chunk, index) => {
-          const start = starts[index];
+          const offset = starts[index];
           const bytes = await readBody(await asset(chunk.file), (loaded) => {
             loadedBytes[index] = Math.min(loaded, chunk.bytes);
             report();
@@ -282,7 +283,7 @@ async function start(assetBase: string, rawOptions: EmulatorOptions) {
               'The Linux image failed its integrity check. Reset the lab to retry.',
             );
           }
-          initrd.set(new Uint8Array(bytes), start);
+          initrd.set(new Uint8Array(bytes), offset);
           loadedBytes[index] = bytes.byteLength;
           report();
         }),
@@ -331,7 +332,7 @@ async function handleStop() {
   emit({ type: 'stopped' });
 }
 
-self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
+self.addEventListener('message', ({ data }: MessageEvent<WorkerCommand>) => {
   switch (data.type) {
     case 'start':
       void start(data.assetBase, data.options);
@@ -350,6 +351,6 @@ self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
       return exhaustive;
     }
   }
-};
+});
 
 self.addEventListener('unhandledrejection', (event) => fail(event.reason));

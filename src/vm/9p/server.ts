@@ -216,7 +216,7 @@ export class Opfs9pServer {
         }
         reply(response);
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         console.error(error);
       });
   }
