@@ -104,7 +104,7 @@ import {
   type MetaEntry,
 } from './meta-store';
 import { direntType, typeMode, type NodeKind } from './node-kind';
-import { canMove, copyDir, copyFile, isDirEmpty, listed } from './opfs';
+import { canMove, copyDir, copyFile, isDirEmpty } from './opfs';
 import {
   assertName,
   baseName,
@@ -242,7 +242,7 @@ export class Opfs9pServer {
         assertHostPath(path);
         const dir = await this.getDir(path);
         const entries: FsEntry[] = [];
-        for await (const [name, handle] of listed(dir).entries()) {
+        for await (const [name, handle] of dir.entries()) {
           const target = this.meta.get(joinPath(path, name))?.symlink;
           if (handle.kind === 'directory') entries.push({ name, kind: 'dir' });
           else if (typeof target === 'string')
@@ -890,7 +890,7 @@ export class Opfs9pServer {
       { name: '..', kind: 'dir', path: parentPath(path) },
     ];
     const dir = await this.getDir(path);
-    for await (const [name] of listed(dir).entries()) {
+    for await (const [name] of dir.entries()) {
       const child = joinPath(path, name);
       const kind = (await this.tryKind(child)) ?? 'file';
       entries.push({ name, kind, path: child });

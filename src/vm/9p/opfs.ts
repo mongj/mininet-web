@@ -9,15 +9,6 @@ interface MovableHandle {
   ) => Promise<void>;
 }
 
-type DirectoryListing = FileSystemDirectoryHandle & {
-  entries: () => AsyncIterableIterator<[string, FileSystemHandle]>;
-  keys: () => AsyncIterableIterator<string>;
-};
-
-export function listed(dir: FileSystemDirectoryHandle): DirectoryListing {
-  return dir as DirectoryListing;
-}
-
 export function canMove(
   handle: FileSystemHandle,
 ): handle is FileSystemHandle & MovableHandle {
@@ -29,7 +20,7 @@ export function canMove(
 export async function isDirEmpty(
   dir: FileSystemDirectoryHandle,
 ): Promise<boolean> {
-  return (await listed(dir).keys().next()).done === true;
+  return (await dir.keys().next()).done === true;
 }
 
 export async function copyFile(
@@ -66,11 +57,11 @@ export async function copyDir(
   name: string,
 ): Promise<void> {
   const dest = await destParent.getDirectoryHandle(name, { create: true });
-  for await (const [childName, handle] of listed(source).entries()) {
+  for await (const [childName, handle] of source.entries()) {
     if (handle.kind === 'directory') {
-      await copyDir(handle as FileSystemDirectoryHandle, dest, childName);
+      await copyDir(handle, dest, childName);
     } else {
-      await copyFile(handle as FileSystemFileHandle, dest, childName);
+      await copyFile(handle, dest, childName);
     }
   }
 }
@@ -82,10 +73,10 @@ export async function collectKinds(
   out = new Map<string, NodeKind>(),
 ): Promise<Map<string, NodeKind>> {
   out.set(prefix, 'dir');
-  for await (const [name, handle] of listed(dir).entries()) {
+  for await (const [name, handle] of dir.entries()) {
     const path = prefix === '' ? name : `${prefix}/${name}`;
     if (handle.kind === 'directory') {
-      await collectKinds(handle as FileSystemDirectoryHandle, path, out);
+      await collectKinds(handle, path, out);
     } else out.set(path, 'file');
   }
   return out;
