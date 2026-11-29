@@ -1,0 +1,73 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - id: guest
+        name: Check whether image already exists in R2
+        run: |
+          echo "key=$(node scripts/guest-key.mjs)" >> "$GITHUB_OUTPUT"
+          if scripts/guest-r2.sh exists; then
+            echo "image_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guest.outputs.image_exists == 'false'
+        run: pnpm build:guest
+      - if: steps.guest.outputs.image_exists == 'false'
+        run: pnpm test:vm
+      - if: >-
+          steps.guest.outputs.image_exists == 'false' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main'
+        name: Upload the tested image to R2
+        run: scripts/guest-r2.sh upload "public/vm/guest/${{ steps.guest.outputs.key }}"
+
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy, tagged with the commit
+        run: |
+          pnpm run deploy \
+            --tag "$(git rev-parse --short=12 HEAD)" \
+            --message "$(git log -1 --format=%s | cut -c1-100)"

@@ -30,7 +30,7 @@ Work is done only when `pnpm verify` passes. Never disable a lint rule, weaken o
 - UI primitives are shadcn on Base UI (`components.json`, `src/components/ui/`); add them with `pnpm shadcn add <name>`. Import app code through the `@/` alias.
 - Dependencies are pinned to exact versions (`saveExact` in `pnpm-workspace.yaml`, so plain `pnpm add` pins); Renovate opens weekly update PRs (`renovate.json`). pnpm (`minimumReleaseAge`) and Renovate both refuse versions published less than 7 days ago; add an entry under `minimumReleaseAgeExclude` only for an urgent fix.
 - The husky pre-commit hook runs `pnpm format` on the whole repo and re-stages the staged files.
-- Never run `pnpm run deploy`, `pnpm deploy`, `wrangler deploy` or `wrangler login`. Production deploys run only from `.github/workflows/cd.yml`, after CI passes on a push to `main`.
+- Never run `pnpm run deploy`, `pnpm deploy`, `wrangler deploy` or `wrangler login`. Production deploys run only from the `deploy` job in `.github/workflows/cicd.yml`, after its `ci` job passes on a push to `main`.
 
 ## Code rules
 
