@@ -8,7 +8,12 @@ import {
 } from '../vm/opfs-storage';
 
 export type Phase =
-  'idle' | 'downloading' | 'booting' | 'shell' | 'mininet' | 'error';
+  | 'idle'
+  | 'downloading'
+  | 'booting'
+  | 'shell'
+  | 'mininet'
+  | 'error';
 
 /** Linux is stopped, or the last boot failed. Same condition as showing Boot. */
 export function canBoot(phase: Phase): boolean {
@@ -21,7 +26,9 @@ export function isBooted(phase: Phase): boolean {
 }
 
 export type StorageState =
-  { persistent: true } | { persistent: false; reason: StorageReason } | null;
+  | { persistent: true }
+  | { persistent: false; reason: StorageReason }
+  | null;
 
 interface SessionState {
   phase: Phase;

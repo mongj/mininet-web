@@ -11,7 +11,8 @@ export interface FsEntry {
 }
 
 export type FsReadResult =
-  { tooLarge: false; data: Uint8Array } | { tooLarge: true; size: number };
+  | { tooLarge: false; data: Uint8Array }
+  | { tooLarge: true; size: number };
 
 /** What the page can do to the playground; each call fails with an `FsError`. */
 export interface HostFs {

@@ -305,7 +305,8 @@ export function Workspace({ vm, terminal, boot, children }: WorkspaceProps) {
 
   /** Where a new editor tab goes: beside the editors already open. */
   const editorPosition = useCallback(():
-    AddPanelPositionOptions | undefined => {
+    | AddPanelPositionOptions
+    | undefined => {
     const api = dock.current;
     if (!api) return undefined;
     const last = api.groups.find(

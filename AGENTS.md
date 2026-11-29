@@ -12,7 +12,7 @@ Client-only React 19 + Vite SPA that runs Linux, Mininet and Open vSwitch in a v
 
 | Command             | Runs                                                     | When                                           |
 | ------------------- | -------------------------------------------------------- | ---------------------------------------------- |
-| `pnpm verify:fast`  | typecheck, ESLint, Vitest, Prettier check (under 10 s)   | After each change                              |
+| `pnpm verify:fast`  | typecheck, oxlint, Vitest, oxfmt check (under 10 s)      | After each change                              |
 | `pnpm verify`       | `verify:fast`, then production build and asset integrity | Before calling work done; CI runs exactly this |
 | `pnpm test:vm`      | Boots the bundled guest in v86 under Node (about 1 min)  | Changes to `src/vm/`, `guest/` or `public/vm/` |
 | `pnpm deploy:check` | Wrangler dry run                                         | Changes to `wrangler.jsonc` or build output    |
@@ -36,7 +36,7 @@ Work is done only when `pnpm verify` passes. Never disable a lint rule, weaken o
 
 - Do NOT document architectural decisions in code comments. Put them in the commit message or PR description, or in README.md when they affect users or contributors.
 - Write self-documenting code: clear names, small functions, explicit types. Add a comment only when the code cannot be made clear on its own, such as a non-obvious external constraint. Never add comments that restate what the code does.
-- Match the surrounding style. Prettier owns formatting (single quotes, semicolons, sorted Tailwind classes).
+- Match the surrounding style. oxfmt owns formatting (single quotes, semicolons, sorted Tailwind classes); lint config is in `.oxlintrc.json`, format config in `.oxfmtrc.json`.
 - Add or update unit tests for behaviour you change.
 
 ## Workflow

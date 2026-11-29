@@ -18,7 +18,7 @@ build:
 typecheck *args:
     pnpm typecheck "$@"
 
-# Lint with ESLint (fails on warnings); arguments pass through, for eg. `just web lint --fix`
+# Lint with oxlint (fails on warnings); arguments pass through, for eg. `just web lint --fix`
 [positional-arguments]
 lint *args:
     pnpm lint "$@"
@@ -28,7 +28,7 @@ lint *args:
 test *args:
     pnpm test "$@"
 
-# Format every file with Prettier
+# Format every file with oxfmt
 [positional-arguments]
 format *args:
     pnpm format "$@"
