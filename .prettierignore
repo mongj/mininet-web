@@ -1,7 +1,7 @@
 node_modules
 dist
-.yarn
 .wrangler
 .cache
 verification
 public
+pnpm-lock.yaml

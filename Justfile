@@ -21,13 +21,13 @@ mod worktree "just/worktree.just"
 
 # Install dependencies and the husky pre-commit hook
 setup:
-    yarn install --immutable
-    yarn prepare
+    pnpm install --frozen-lockfile
+    pnpm prepare
 
 # Run the fast checks: typecheck, lint, unit tests, formatting
 check:
-    yarn verify:fast
+    pnpm verify:fast
 
 # Run the fast checks, then the production build and asset verification
 verify:
-    yarn verify
+    pnpm verify
