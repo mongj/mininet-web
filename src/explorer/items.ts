@@ -23,7 +23,7 @@ export function toItems(dir: string, entries: FsEntry[]): ExplorerItem[] {
   return entries
     .filter(isVisibleEntry)
     .map((entry) => ({ ...entry, path: joinPath(dir, entry.name) }))
-    .sort(
+    .toSorted(
       (a, b) =>
         Number(b.kind === 'dir') - Number(a.kind === 'dir') ||
         collator.compare(a.name, b.name) ||

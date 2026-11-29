@@ -164,7 +164,7 @@ export async function uploadToPlayground(
 
   const created: string[] = [];
   const failed = new Set<string>();
-  const orderedDirs = [...directories].sort(
+  const orderedDirs = [...directories].toSorted(
     (a, b) => a.split('/').length - b.split('/').length || (a < b ? -1 : 1),
   );
   for (const relative of orderedDirs) {

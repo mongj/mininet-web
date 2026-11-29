@@ -32,7 +32,7 @@ async function readHost(server: Opfs9pServer, path: string): Promise<string> {
 }
 
 function names(entries: Array<{ name: string }>): string[] {
-  return entries.map((entry) => entry.name).sort();
+  return entries.map((entry) => entry.name).toSorted();
 }
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe('Opfs9pServer host operations', () => {
     await client.lcreate(1, 'file.py');
 
     const entries = await client.server.host.list('');
-    expect(entries.sort((a, b) => a.name.localeCompare(b.name))).toEqual([
+    expect(entries.toSorted((a, b) => a.name.localeCompare(b.name))).toEqual([
       { name: 'dir', kind: 'dir' },
       { name: 'file.py', kind: 'file' },
       { name: 'link', kind: 'symlink', target: 'dir/target' },
@@ -284,7 +284,7 @@ describe('Opfs9pServer change notifications', () => {
     await client.write(1, 3, 'two');
 
     const change = await next();
-    expect(change.dirs.sort()).toEqual(['', 'dir']);
+    expect(change.dirs.toSorted()).toEqual(['', 'dir']);
     expect(change.paths).toEqual(['dir/a.txt']);
   });
 
@@ -298,7 +298,7 @@ describe('Opfs9pServer change notifications', () => {
     await next();
 
     await client.renameat(1, 'f', 2, 'g');
-    expect((await next()).dirs.sort()).toEqual(['a', 'b']);
+    expect((await next()).dirs.toSorted()).toEqual(['a', 'b']);
 
     await client.unlinkat(2, 'g');
     expect(await next()).toEqual({ dirs: ['b'], paths: ['b/g'] });

@@ -23,7 +23,7 @@
   },
   "env": {
     "builtin": true,
-    "es2022": true
+    "es2023": true
   },
   "ignorePatterns": ["dist", "public", ".cache", ".wrangler", "verification"],
   "rules": {
@@ -71,7 +71,6 @@
     "typescript/unbound-method": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error",
     "unicorn/consistent-function-scoping": "off",
-    "unicorn/no-array-sort": "off",
     "unicorn/prefer-type-error": "error",
     "unicorn/require-post-message-target-origin": "off",
     "vitest/expect-expect": [

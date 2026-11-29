@@ -424,7 +424,9 @@ export function Explorer({ fs, onOpenFile, onMove, onDelete }: ExplorerProps) {
       ]);
     }
     await settled();
-    const ids = [...open].sort((a, b) => pathOf(a).length - pathOf(b).length);
+    const ids = [...open].toSorted(
+      (a, b) => pathOf(a).length - pathOf(b).length,
+    );
     for (const id of ids) {
       if (!isGone(tree, id)) {
         await tree.getItemInstance(id).invalidateChildrenIds(true);
